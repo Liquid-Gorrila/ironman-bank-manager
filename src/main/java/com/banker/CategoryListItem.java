@@ -107,7 +107,7 @@ class CategoryListItem extends JPanel
 		textPanel.add(nameLabel);
 
 		int count = category.getItemIds().size();
-		baseStatus = count + (count == 1 ? " item" : " items") + (viewing ? " ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· viewing" : "");
+		baseStatus = count + (count == 1 ? " item" : " items") + (viewing ? " - viewing" : "");
 		statusLabel = new JLabel(baseStatus);
 		statusLabel.setFont(FontManager.getRunescapeSmallFont());
 		statusLabel.setForeground(viewing ? ColorScheme.BRAND_ORANGE : ColorScheme.LIGHT_GRAY_COLOR);
@@ -258,7 +258,7 @@ class CategoryListItem extends JPanel
 	 */
 	void setBankValue(long value)
 	{
-		statusLabel.setText(baseStatus + " ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· " +
+		statusLabel.setText(baseStatus + " - " +
 			net.runelite.client.util.QuantityFormatter.quantityToStackSize(value) + " gp");
 	}
 

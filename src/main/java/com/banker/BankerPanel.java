@@ -187,7 +187,7 @@ class BankerPanel extends PluginPanel
 		importButton.addActionListener(e ->
 		{
 			JPopupMenu menu = new JPopupMenu();
-			javax.swing.JMenuItem fromFile = new javax.swing.JMenuItem("From fileÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦");
+			javax.swing.JMenuItem fromFile = new javax.swing.JMenuItem("From file...");
 			fromFile.addActionListener(ev -> importCategories());
 			menu.add(fromFile);
 			javax.swing.JMenuItem fromClipboard = new javax.swing.JMenuItem("From clipboard code");
@@ -202,7 +202,7 @@ class BankerPanel extends PluginPanel
 		exportButton.addActionListener(e ->
 		{
 			JPopupMenu menu = new JPopupMenu();
-			javax.swing.JMenuItem toFile = new javax.swing.JMenuItem("To fileÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦");
+			javax.swing.JMenuItem toFile = new javax.swing.JMenuItem("To file...");
 			toFile.addActionListener(ev -> exportCategories());
 			menu.add(toFile);
 			javax.swing.JMenuItem toClipboard = new javax.swing.JMenuItem("Copy code to clipboard");
@@ -313,7 +313,7 @@ class BankerPanel extends PluginPanel
 			if (unassignedCount >= 0)
 			{
 				unassignedStatus.setText(unassignedCount + (unassignedCount == 1 ? " item" : " items") + " in bank"
-					+ (plugin.isViewingUnassigned() ? " ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· viewing" : ""));
+					+ (plugin.isViewingUnassigned() ? " - viewing" : ""));
 			}
 		});
 	}

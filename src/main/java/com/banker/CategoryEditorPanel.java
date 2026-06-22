@@ -170,7 +170,7 @@ class CategoryEditorPanel extends JPanel
 		updateIconPreview();
 		iconCol.add(iconPreview, BorderLayout.WEST);
 
-		JButton iconButton = new JButton("PickÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦");
+		JButton iconButton = new JButton("Pick...");
 		iconButton.setFocusPainted(false);
 		iconButton.setToolTipText("Search for an item to use as the tab icon (requires being logged in)");
 		iconButton.addActionListener(e -> plugin.searchForItem("Use as icon",
@@ -257,7 +257,7 @@ class CategoryEditorPanel extends JPanel
 		itemsHeader.setFont(FontManager.getRunescapeSmallFont());
 		header.add(itemsHeader, BorderLayout.WEST);
 
-		JButton addItem = new JButton("Add itemÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¦");
+		JButton addItem = new JButton("Add item...");
 		addItem.setFocusPainted(false);
 		addItem.setToolTipText("Search for an item to assign to this category (requires being logged in)");
 		addItem.addActionListener(e -> plugin.searchForItem("Add to " + category.getName(),
