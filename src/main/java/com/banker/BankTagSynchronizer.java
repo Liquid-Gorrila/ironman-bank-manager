@@ -7,49 +7,94 @@
 package com.banker;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
+import net.runelite.api.Client;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.banktags.TagManager;
-import net.runelite.client.plugins.banktags.tabs.TabManager;
-import net.runelite.client.plugins.banktags.tabs.TagTab;
+import net.runelite.client.util.Text;
 
 /**
- * Mirrors Banker categories into RuneLite's Bank Tags tab system.
+ * Mirrors Banker categories into RuneLite's Bank Tags tab configuration.
  *
- * Only tabs with our private prefix are managed. Existing player-created
- * Bank Tags are never renamed or removed.
+ * Bank Tags exposes TagManager as a public plugin service, but its TabManager
+ * is private to that plugin's injector. Tabs are therefore persisted through
+ * Bank Tags' documented configuration keys and reloaded through bank init.
+ * Only names with our reserved prefix are modified.
  */
 @Singleton
 class BankTagSynchronizer
 {
-	private static final String TAG_PREFIX = "Ironman: ";
+	private static final String CONFIG_GROUP = "banktags";
+	private static final String TABS_KEY = "tagtabs";
+	private static final String ICON_PREFIX = "icon_";
+	private static final String TAG_PREFIX = "ironman: ";
 
 	private final TagManager tagManager;
-	private final TabManager tabManager;
+	private final ConfigManager configManager;
+	private final Client client;
 	private final ItemManager itemManager;
 
 	@Inject
-	BankTagSynchronizer(TagManager tagManager, TabManager tabManager, ItemManager itemManager)
+	BankTagSynchronizer(TagManager tagManager, ConfigManager configManager,
+		Client client, ItemManager itemManager)
 	{
 		this.tagManager = tagManager;
-		this.tabManager = tabManager;
+		this.configManager = configManager;
+		this.client = client;
 		this.itemManager = itemManager;
 	}
 
 	void synchronize(List<Category> categories, boolean enabled)
 	{
-		if (!enabled)
+		Set<String> desired = new LinkedHashSet<>();
+		if (enabled)
 		{
-			removeManagedTabs();
-			return;
+			for (Category category : categories)
+			{
+				if (!category.isMainTab() && !category.isNewItems())
+				{
+					desired.add(tagName(category));
+				}
+			}
 		}
 
-		Set<String> desired = new HashSet<>();
+		List<String> configured = readConfiguredTabs();
+		List<String> updated = new ArrayList<>();
+		for (String tag : configured)
+		{
+			if (!isManagedTag(tag) && !updated.contains(tag))
+			{
+				updated.add(tag);
+			}
+		}
+
+		for (String tag : desired)
+		{
+			if (!updated.contains(tag))
+			{
+				updated.add(tag);
+			}
+		}
+
+		boolean changed = !configured.equals(updated);
+		for (String oldTag : configured)
+		{
+			if (isManagedTag(oldTag) && !desired.contains(oldTag))
+			{
+				tagManager.unregisterTag(oldTag);
+				configManager.unsetConfiguration(CONFIG_GROUP, ICON_PREFIX + oldTag);
+				changed = true;
+			}
+		}
+
 		for (Category category : categories)
 		{
 			if (category.isMainTab() || category.isNewItems())
@@ -57,61 +102,84 @@ class BankTagSynchronizer
 				continue;
 			}
 
-			String tagName = tagName(category);
-			desired.add(tagName);
-		}
-
-		// Remove only stale tabs created by this plugin.
-		for (TagTab existing : new ArrayList<>(tabManager.getTabs()))
-		{
-			String tagName = existing.getTag();
-			if (tagName != null && tagName.startsWith(TAG_PREFIX) && !desired.contains(tagName))
-			{
-				tabManager.remove(tagName);
-				tagManager.unregisterTag(tagName);
-			}
-		}
-
-		for (Category category : categories)
-		{
-			if (category.isMainTab() || category.isNewItems())
-			{
-				continue;
-			}
-
-			String tagName = tagName(category);
-			tagManager.registerTag(tagName, new CategoryBankTag(category, itemManager));
-
-			TagTab tab = tabManager.find(tagName);
-			if (tab == null)
-			{
-				tab = new TagTab();
-				tab.setTag(tagName);
-				tabManager.add(tab);
-			}
-
+			String tag = tagName(category);
+			tagManager.registerTag(tag, new CategoryBankTag(category, itemManager));
 			int iconItemId = category.getIconItemId();
-			tab.setIconItemId(iconItemId > 0 ? iconItemId : ItemID.COINS);
+			configManager.setConfiguration(CONFIG_GROUP, ICON_PREFIX + tag,
+				iconItemId > 0 ? iconItemId : ItemID.COINS);
 		}
-		tabManager.save();
+
+		if (changed)
+		{
+			configManager.setConfiguration(CONFIG_GROUP, TABS_KEY, String.join(",", updated));
+			refreshBankTabs();
+		}
 	}
 
 	void removeManagedTabs()
 	{
-		for (TagTab existing : new ArrayList<>(tabManager.getTabs()))
+		List<String> configured = readConfiguredTabs();
+		List<String> retained = new ArrayList<>();
+		boolean changed = false;
+
+		for (String tag : configured)
 		{
-			String tagName = existing.getTag();
-			if (tagName != null && tagName.startsWith(TAG_PREFIX))
+			if (isManagedTag(tag))
 			{
-				tabManager.remove(tagName);
-				tagManager.unregisterTag(tagName);
+				tagManager.unregisterTag(tag);
+				configManager.unsetConfiguration(CONFIG_GROUP, ICON_PREFIX + tag);
+				changed = true;
+			}
+			else
+			{
+				retained.add(tag);
 			}
 		}
-		tabManager.save();
+
+		if (changed)
+		{
+			configManager.setConfiguration(CONFIG_GROUP, TABS_KEY, String.join(",", retained));
+			refreshBankTabs();
+		}
+	}
+
+	private List<String> readConfiguredTabs()
+	{
+		String saved = configManager.getConfiguration(CONFIG_GROUP, TABS_KEY);
+		List<String> tags = new ArrayList<>();
+		if (saved != null && !saved.trim().isEmpty())
+		{
+			for (String tag : saved.split(","))
+			{
+				String normalized = Text.standardize(tag);
+				if (!normalized.isEmpty())
+				{
+					tags.add(normalized);
+				}
+			}
+		}
+		return tags;
 	}
 
 	private static String tagName(Category category)
 	{
-		return TAG_PREFIX + category.getName();
+		return Text.standardize(TAG_PREFIX + category.getName());
+	}
+
+	private static boolean isManagedTag(String tag)
+	{
+		return tag != null && tag.startsWith(TAG_PREFIX);
+	}
+
+	private void refreshBankTabs()
+	{
+		Widget bank = client.getWidget(InterfaceID.Bankmain.UNIVERSE);
+		if (bank != null)
+		{
+			client.createScriptEventBuilder(bank.getOnLoadListener())
+				.setSource(bank)
+				.build()
+				.run();
+		}
 	}
 }
