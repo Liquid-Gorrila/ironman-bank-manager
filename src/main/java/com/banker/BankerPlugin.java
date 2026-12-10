@@ -117,6 +117,12 @@ public class BankerPlugin extends Plugin
 	private BankTagSynchronizer bankTagSynchronizer;
 
 	@Inject
+	private ItemRuleManager itemRuleManager;
+
+	@Inject
+	private JunkManager junkManager;
+
+	@Inject
 	private TemplateManager templateManager;
 
 	@Inject
@@ -139,6 +145,7 @@ public class BankerPlugin extends Plugin
 	protected void startUp()
 	{
 		categoryManager.load();
+		itemRuleManager.load();
 		categoryManager.setChangeListener(this::onCategoriesChanged);
 		clientThread.invokeLater(() -> bankTagSynchronizer.synchronize(categoryManager.getCategories(), config.enableVirtualTabs()));
 
@@ -420,6 +427,54 @@ public class BankerPlugin extends Plugin
 				.setType(MenuAction.RUNELITE)
 				.onClick(e -> categoryManager.toggleItem(category, itemId));
 		}
+
+		MenuEntry cleanupParent = subMenu.createMenuEntry(-1)
+			.setOption("Cleanup rule")
+			.setTarget("Ironman Bank Manager")
+			.setType(MenuAction.RUNELITE);
+		Menu cleanupMenu = cleanupParent.createSubMenu();
+
+		for (JunkDisposition disposition : JunkDisposition.values())
+		{
+			String label;
+			switch (disposition)
+			{
+				case KEEP:
+					label = "Mark Keep";
+					break;
+				case SAFE_TO_REMOVE:
+					label = "Mark Safe to remove";
+					break;
+				default:
+					label = "Mark Review";
+					break;
+			}
+			cleanupMenu.createMenuEntry(-1)
+				.setOption(label)
+				.setTarget(itemManager.getItemComposition(itemId).getName())
+				.setType(MenuAction.RUNELITE)
+				.onClick(e ->
+				{
+					itemRuleManager.setOverride(itemId, disposition);
+					if (panel != null)
+					{
+						panel.refreshList();
+					}
+				});
+		}
+
+		cleanupMenu.createMenuEntry(-1)
+			.setOption("Clear custom cleanup rule")
+			.setTarget(itemManager.getItemComposition(itemId).getName())
+			.setType(MenuAction.RUNELITE)
+			.onClick(e ->
+			{
+				itemRuleManager.clearOverride(itemId);
+				if (panel != null)
+				{
+					panel.refreshList();
+				}
+			});
 
 		subMenu.createMenuEntry(-1)
 			.setOption("Edit categories")
