@@ -7,7 +7,6 @@
 package com.banker;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import javax.inject.Inject;
@@ -27,6 +26,8 @@ import net.runelite.api.gameval.ItemID;
 class QuestItemDatabase
 {
 	private final Map<Integer, QuestItemUse> uses = new HashMap<>();
+	private final Map<Quest, QuestState> questStateCache = new HashMap<>();
+	private int cachedTick = -1;
 
 	@Inject
 	QuestItemDatabase()
@@ -75,7 +76,13 @@ class QuestItemDatabase
 				"Quest state unavailable; protecting a known quest item");
 		}
 
-		QuestState state = use.getQuest().getState(client);
+		int tick = client.getTickCount();
+		if (tick != cachedTick)
+		{
+			questStateCache.clear();
+			cachedTick = tick;
+		}
+		QuestState state = questStateCache.computeIfAbsent(use.getQuest(), quest -> quest.getState(client));
 		if (state != QuestState.FINISHED)
 		{
 			return new JunkAssessment(JunkDisposition.KEEP,
