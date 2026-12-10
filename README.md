@@ -75,3 +75,4 @@ The plugin package and legacy configuration group remain `com.banker` / `banker`
 ## Attribution and licence
 
 This project is a fork of [Banker](https://github.com/randytkrx/banker) by Randy. It retains the upstream BSD 2-Clause licence and copyright notices. See [LICENSE](LICENSE).
+
