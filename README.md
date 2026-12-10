@@ -9,7 +9,7 @@ An Ironman-focused extension of the Banker RuneLite plugin. The project retains 
 - Colour-coded item categories and bank-tab overlays.
 - Automatic categorisation by item kind and configurable name filters.
 - Manual category assignment with automatic assignments kept separate.
-- New-item tracking and an unassigned-items view.
+- New-item tracking and an in-plugin unassigned-items browser.
 - Physical bank-tab placement indicators.
 - Category templates, import/export and a side panel.
 
@@ -29,9 +29,10 @@ The **Ironman** template provides an initial category layout for:
 
 It is a starting point, not a claim that every item has been perfectly classified. Item rules remain configurable.
 
-## Planned Ironman features
+## Ironman-specific features
 
-
+### Virtual category navigation
+Category navigation is rendered entirely inside Ironman Bank Manager's RuneLite side panel. Selecting a category displays a read-only list of matching bank items, quantities and cleanup classifications. It does not hide bank items, change the selected bank tab, invoke bank scripts, modify Bank Tags settings, or alter the game bank interface.
 
 ### Junk analysis
 The dashboard classifies items as **Keep**, **Review**, or **Safe to remove**. Unknown items default to Review. The initial curated quest database protects known Waterfall Quest items and only suggests removing Demon Slayer keys after the quest is complete. No item is ever deleted automatically.
