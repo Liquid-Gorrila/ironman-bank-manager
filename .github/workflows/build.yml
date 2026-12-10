@@ -23,4 +23,4 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
       - name: Build and test
-        run: ./gradlew --no-daemon clean build
+        run: chmod +x gradlew && ./gradlew --no-daemon clean build
