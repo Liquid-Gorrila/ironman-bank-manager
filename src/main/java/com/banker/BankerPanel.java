@@ -78,18 +78,20 @@ class BankerPanel extends PluginPanel
 	private final CategoryManager categoryManager;
 	private final TemplateManager templateManager;
 	private final ItemManager itemManager;
+	private final ItemRuleManager itemRuleManager;
 
 	private final JPanel listView;
 	private final JPanel categoryList = new JPanel(new GridBagLayout());
 
 	BankerPanel(BankerPlugin plugin, CategoryManager categoryManager,
-		TemplateManager templateManager, ItemManager itemManager)
+		TemplateManager templateManager, ItemManager itemManager, ItemRuleManager itemRuleManager)
 	{
 		super(false);
 		this.plugin = plugin;
 		this.categoryManager = categoryManager;
 		this.templateManager = templateManager;
 		this.itemManager = itemManager;
+		this.itemRuleManager = itemRuleManager;
 
 		setLayout(new BorderLayout());
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -168,11 +170,18 @@ class BankerPanel extends PluginPanel
 		JPanel footer = new JPanel(new BorderLayout(0, 6));
 		footer.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
-		JButton autoAssignButton = new JButton("Auto-assign bank items");
+		JPanel actionButtons = new JPanel(new GridLayout(1, 2, 6, 0));
+		actionButtons.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		JButton autoAssignButton = new JButton("Auto-assign");
 		autoAssignButton.setToolTipText("<html>Sort bank items into categories using each category's<br>" +
 			"item types and name filters. Open your bank first.</html>");
 		autoAssignButton.addActionListener(e -> promptAutoAssign());
-		footer.add(autoAssignButton, BorderLayout.NORTH);
+		actionButtons.add(autoAssignButton);
+		JButton cleanupButton = new JButton("Bank cleanup");
+		cleanupButton.setToolTipText("Review junk candidates, unassigned items and misplaced items");
+		cleanupButton.addActionListener(e -> openCleanupDashboard());
+		actionButtons.add(cleanupButton);
+		footer.add(actionButtons, BorderLayout.NORTH);
 
 		JPanel footerRow = new JPanel(new GridLayout(1, 3, 6, 0));
 		footerRow.setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -454,6 +463,14 @@ class BankerPanel extends PluginPanel
 	{
 		removeAll();
 		add(new CategoryEditorPanel(plugin, categoryManager, this, itemManager, category), BorderLayout.CENTER);
+		revalidate();
+		repaint();
+	}
+
+	void openCleanupDashboard()
+	{
+		removeAll();
+		add(new CleanupPanel(plugin, itemRuleManager, this), BorderLayout.CENTER);
 		revalidate();
 		repaint();
 	}
