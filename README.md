@@ -1,41 +1,77 @@
-# Banker
+# Ironman Bank Manager
 
-Banker lets you sort your bank into color coded categories. Every item in your bank can belong to a category, and the plugin can place items into the right category for you automatically. Categories show up as colors on your bank tabs, as highlights on the items themselves, and as a list in a side panel where everything is managed.
+An Ironman-focused extension of the Banker RuneLite plugin. The project retains Banker's category engine, item overlays, physical-tab guidance and configuration model while adding Ironman-specific organisation and conservative bank-cleanup tools.
 
-## Categories
+> **Status:** Foundation work in progress. Existing Banker functionality is retained. The Ironman template is available; virtual Bank Tag tab generation, junk analysis, quest-aware protection and the cleanup dashboard are planned implementation milestones and are not yet complete.
 
-A category is a named group of items with a color, an icon, and rules describing what belongs in it. The plugin starts you off with a ready made set of categories covering gear, food, potions, runes, skilling materials and more. You can rename them, recolor them, delete them, or build your own from scratch. Two special categories always exist. The Main Tab category is pinned to the top of the list and represents the first tab of your bank, so you can decide what belongs in your main tab like any other category. The New Items category collects things you bank for the first time that the plugin could not confidently place, so you can sort them later.
+## Current functionality inherited from Banker
 
-## Automatic sorting
+- Colour-coded item categories and bank-tab overlays.
+- Automatic categorisation by item kind and configurable name filters.
+- Manual category assignment with automatic assignments kept separate.
+- New-item tracking and an unassigned-items view.
+- Physical bank-tab placement indicators.
+- Category templates, import/export and a side panel.
 
-Each category can claim broad item types using simple checkboxes. The types cover melee gear, ranged gear and ammo, magic gear, other equipment, potions, food, runes, teleports, bones and prayer items, herblore supplies, seeds and farming, slayer items, the gathering and production skills, clues, cosmetics and fun items, pets, coins and currency, loot, and a catch all called everything else. A category with the everything else type receives anything that nothing else claims, which means your whole bank can be covered with no item left behind.
+## Ironman template
 
-For finer control every category also accepts name filters. A filter is a piece of text that matches against item names, with the star character acting as a wildcard. For example a filter of raw star sends all raw food to that category, and star ore sends every ore. Name filters are the strongest rule and always win over the type checkboxes.
+The **Ironman** template provides an initial category layout for:
 
-When a new item enters your bank the plugin classifies it by reading its name and equipment stats and places it in the matching category right away. The Auto assign button in the panel does the same for your whole bank at once. It offers two modes. New items only places unsorted items and re evaluates things the plugin placed earlier, while leaving anything you assigned by hand exactly where you put it. Re sort everything rebuilds all placements from your current rules. Editing a category's rules re sorts automatically, so the bank keeps itself organized the way you configured it.
+1. Combat
+2. Supplies
+3. Herblore
+4. Farming
+5. Mining & Smithing
+6. Gathering
+7. Crafting & Runes
+8. Clues & Utility
+9. Loot & Misc
 
-You can also assign items by hand. Right click any item in the bank and a Banker submenu lets you add it to or remove it from any category. Items assigned by hand are pinned and the automatic sorting will never move them.
+It is a starting point, not a claim that every item has been perfectly classified. Item rules remain configurable.
 
-## Seeing your categories in the bank
+## Planned Ironman features
 
-The plugin colors the tab row at the top of your bank. The first tab takes the color of the Main Tab category and the numbered tabs take the colors of your categories in panel order, so dragging categories up and down in the panel decides which tab gets which color. The tab you are currently viewing gets a white outline.
+### Virtual Bank Tag tabs
+Generate and maintain Bank Tags categories from the plugin's categories. This must integrate with RuneLite's Bank Tags APIs rather than attempting to create or manipulate native OSRS bank tabs. The feature will be optional and must not conflict with user-created tags.
 
-Assigned items are highlighted in their category color. You can choose between a colored underline, an outline, or a filled tint in the settings. Hovering an item shows its category name as a tooltip.
+### Junk analysis
+Items will be classified as **Keep**, **Review**, or **Safe to remove**. Unknown items default to Review. No item will ever be deleted automatically.
 
-Clicking a category in the side panel filters the bank to show only that category's items, and the bank title changes to show what you are viewing. Clicking again, or clicking any normal bank tab, shows everything again. The panel also has an Unassigned row that shows how many bank items are in no category at all, and clicking it filters the bank to just those items so you can clean them up.
+### Quest awareness
+A curated item-to-quest/use database will protect items with unfinished quest or progression uses. Completion checks will use RuneLite quest state where available. Quest protection is deliberately conservative: uncertain items stay in Review.
 
-There is also an optional helper for physically rearranging your bank. When enabled, items whose actual bank tab does not match their category's tab get a small red corner marker, so you can drag them to the right place and watch the markers disappear.
+### Custom rules
+Per-profile item overrides will let players force Keep, Review or Safe to remove. Keep overrides take precedence over every automatic suggestion.
 
-## The side panel
+### Cleanup dashboard
+A panel will report unassigned items, category mismatches, junk candidates and review items, with explanations for each recommendation.
 
-The panel lists every category with its icon, color, item count, and the exchange value of its items currently in your bank. Drag rows to reorder, click a row to view it in the bank, and use the edit and delete buttons on each row. The editor lets you set the name, color, tab icon, type checkboxes and name filters, shows every assigned item as a grid where clicking an item removes it, and lets you add items through the in game item search.
+## Design principles
 
-Templates give you a fresh starting point with sensible categories and rules already set up. Your setup can be exported to a file or copied to the clipboard as a compact setup code, and either form can be imported, which makes it easy to back up your configuration or share it with friends.
+- **Player control:** never delete or move items without an explicit player action.
+- **Conservative classification:** unknown or ambiguous items are Review, not junk.
+- **Progression safety:** quest, clue, untradeable and future-use items require careful handling.
+- **Compatibility:** preserve existing Banker configuration and category data where possible.
+- **Separation of concerns:** category assignment, item-use knowledge, user overrides and UI remain separate systems.
 
-## Working with other plugins
+## Development
 
-Banker draws no widgets inside the bank interface, so it works alongside Bank Tags and its tag tabs without conflict. All coloring is drawn as overlays on top of the bank.
+The project is a Java RuneLite plugin built with Gradle. Open the project in IntelliJ IDEA or another Gradle-compatible IDE.
 
-## Settings
+Build:
 
-The settings let you toggle the top tab coloring, the item highlights and their style and opacity, the hover tooltip, the right click assignment menu, the misplaced item markers, the tracking of newly banked items, and whether new items are sorted automatically or collected for manual review.
+```bash
+./gradlew build
+```
+
+On Windows:
+
+```powershell
+.\\gradlew.bat build
+```
+
+The plugin package and legacy configuration group remain `com.banker` / `banker` during the migration to preserve compatibility with existing Banker settings.
+
+## Attribution and licence
+
+This project is a fork of [Banker](https://github.com/randytkrx/banker) by Randy. It retains the upstream BSD 2-Clause licence and copyright notices. See [LICENSE](LICENSE).
