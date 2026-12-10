@@ -76,7 +76,7 @@ class CategoryListItem extends JPanel
 	{
 		this.plugin = plugin;
 		this.category = category;
-		this.viewing = plugin.isViewing(category);
+		this.viewing = panel.isShowingCategory(category);
 
 		setLayout(new BorderLayout(8, 0));
 		setBorder(new CompoundBorder(
@@ -84,8 +84,8 @@ class CategoryListItem extends JPanel
 			new EmptyBorder(6, 6, 6, 6)));
 		setBackground(rowColor());
 		setToolTipText(viewing
-			? "Viewing in bank - click to show all items again"
-			: "Click to show only this category in the bank");
+			? "Viewing this category in the plugin panel"
+			: "Click to browse this category in the plugin panel");
 
 		// item icon
 		JLabel iconLabel = new JLabel();
@@ -224,7 +224,7 @@ class CategoryListItem extends JPanel
 				}
 				else
 				{
-					plugin.viewCategory(category);
+					panel.openCategoryItems(category, false);
 				}
 			}
 
@@ -271,8 +271,8 @@ class CategoryListItem extends JPanel
 	{
 		JPopupMenu popup = new JPopupMenu();
 
-		JMenuItem view = new JMenuItem(viewing ? "Stop viewing in bank" : "View in bank");
-		view.addActionListener(e -> plugin.viewCategory(category));
+		JMenuItem view = new JMenuItem(viewing ? "Refresh category view" : "Browse category");
+		view.addActionListener(e -> panel.openCategoryItems(category, false));
 		popup.add(view);
 
 		JMenuItem edit = new JMenuItem("Edit");
