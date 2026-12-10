@@ -61,8 +61,6 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.chatbox.ChatboxItemSearch;
 import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginDependency;
-import net.runelite.client.plugins.banktags.BankTagsPlugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
@@ -70,7 +68,6 @@ import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
 import net.runelite.client.util.ColorUtil;
 
 @Slf4j
-@PluginDependency(BankTagsPlugin.class)
 @PluginDescriptor(
 	name = "Ironman Bank Manager",
 	description = "Ironman-focused bank categorisation, highlighting and cleanup assistance",
@@ -112,16 +109,10 @@ public class BankerPlugin extends Plugin
 	private BankTopTabsOverlay topTabsOverlay;
 
 	@Inject
-	private BankViewFilter viewFilter;
-
-	@Inject
 	private ItemManager itemManager;
 
 	@Inject
 	private CategoryManager categoryManager;
-
-	@Inject
-	private BankTagSynchronizer bankTagSynchronizer;
 
 	@Inject
 	private ItemRuleManager itemRuleManager;
@@ -154,7 +145,6 @@ public class BankerPlugin extends Plugin
 		categoryManager.load();
 		itemRuleManager.load();
 		categoryManager.setChangeListener(this::onCategoriesChanged);
-		clientThread.invokeLater(() -> bankTagSynchronizer.synchronize(categoryManager.getCategories(), config.enableVirtualTabs()));
 
 		panel = new BankerPanel(this, categoryManager, templateManager, itemManager, itemRuleManager);
 		navButton = NavigationButton.builder()
@@ -168,23 +158,13 @@ public class BankerPlugin extends Plugin
 		overlayManager.add(overlay);
 		overlayManager.add(topTabsOverlay);
 
-		viewFilter.setActiveViewListener(() -> SwingUtilities.invokeLater(() ->
-		{
-			if (panel != null)
-			{
-				panel.refreshList();
-			}
-		}));
-		eventBus.register(viewFilter);
+
 	}
 
 	@Override
 	protected void shutDown()
 	{
-		eventBus.unregister(viewFilter);
 		categoryManager.setChangeListener(null);
-		clientThread.invokeLater(bankTagSynchronizer::removeManagedTabs);
-		clientThread.invoke(viewFilter::shutdown);
 
 		overlayManager.remove(overlay);
 		overlayManager.remove(topTabsOverlay);
@@ -504,32 +484,10 @@ public class BankerPlugin extends Plugin
 		});
 		clientThread.invokeLater(() ->
 		{
-			viewFilter.onCategoriesChanged();
-			bankTagSynchronizer.synchronize(categoryManager.getCategories(), config.enableVirtualTabs());
 		});
 	}
 
 	// --- helpers for the Swing panel; all safe to call from the EDT ---
-
-	void viewCategory(Category category)
-	{
-		clientThread.invokeLater(() -> viewFilter.toggleView(category));
-	}
-
-	boolean isViewing(Category category)
-	{
-		return viewFilter.getActiveCategory() == category;
-	}
-
-	void viewUnassigned()
-	{
-		clientThread.invokeLater(viewFilter::toggleUnassignedView);
-	}
-
-	boolean isViewingUnassigned()
-	{
-		return viewFilter.isUnassignedView();
-	}
 
 	/**
 	 * Compute, per category, the GE value of its items currently in the bank,
