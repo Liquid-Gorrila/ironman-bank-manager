@@ -36,17 +36,6 @@ public interface BankerConfig extends Config
 
 
 	@ConfigItem(
-		keyName = "generateVirtualTabs",
-		name = "Register category tags with Bank Tags",
-		description = "Register category-backed tags through Bank Tags public API. Add them to tabs manually; this plugin does not edit Bank Tags settings.",
-		position = 1
-	)
-	default boolean enableVirtualTabs()
-	{
-		return true;
-	}
-
-	@ConfigItem(
 		keyName = "colorBankTabs",
 		name = "Color the bank's top tabs",
 		description = "Tint your bank's own tabs (top row) with your category colors, matched by panel order:<br>" +
