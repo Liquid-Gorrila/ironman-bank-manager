@@ -470,6 +470,7 @@ class BankerPanel extends PluginPanel
 	{
 		selectedCategory = category;
 		selectedUnassigned = unassigned;
+		categoryManager.setActiveCategory(unassigned ? null : category);
 
 		JPanel view = new JPanel(new BorderLayout(0, 8));
 		view.setBorder(new EmptyBorder(10, 10, 10, 10));
@@ -570,6 +571,7 @@ class BankerPanel extends PluginPanel
 	{
 		selectedCategory = null;
 		selectedUnassigned = false;
+		categoryManager.setActiveCategory(null);
 		removeAll();
 		add(listView, BorderLayout.CENTER);
 		refreshList();
