@@ -84,7 +84,9 @@ class BankerOverlay extends WidgetItemOverlay
 			return;
 		}
 
-		final Color color = category.getAwtColor();
+		// The selected category is shown in white; all other assigned items stay black.
+		// This makes the active category easy to identify while manually moving items.
+		final Color color = category == categoryManager.getActiveCategory() ? Color.WHITE : Color.BLACK;
 
 		if (config.showOverlay())
 		{
