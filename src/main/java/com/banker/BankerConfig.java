@@ -125,6 +125,18 @@ public interface BankerConfig extends Config
 		return true;
 	}
 
+
+	@ConfigItem(
+		keyName = "highlightJunk",
+		name = "Highlight safe-to-remove items",
+		description = "Show a red corner marker on items the cleanup analyser considers safe to remove",
+		position = 10
+	)
+	default boolean highlightJunk()
+	{
+		return true;
+	}
+
 	@ConfigItem(
 		keyName = "highlightMisplaced",
 		name = "Mark misplaced items",
