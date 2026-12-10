@@ -408,7 +408,15 @@ public class BankerPlugin extends Plugin
 				.setOption(assigned ? "Remove from" : "Add to")
 				.setTarget(ColorUtil.wrapWithColorTag(category.getName(), category.getAwtColor()))
 				.setType(MenuAction.RUNELITE)
-				.onClick(e -> categoryManager.toggleItem(category, itemId));
+				.onClick(e -> SwingUtilities.invokeLater(() ->
+				{
+					// CategoryManager persists configuration and notifies Swing UI listeners.
+					// Keep this mutation off RuneLite's client/menu callback thread.
+					if (categoryManager.getCategories().contains(category))
+					{
+						categoryManager.toggleItem(category, itemId);
+					}
+				}));
 		}
 
 		MenuEntry cleanupParent = subMenu.createMenuEntry(-1)
@@ -436,28 +444,28 @@ public class BankerPlugin extends Plugin
 				.setOption(label)
 				.setTarget(itemManager.getItemComposition(itemId).getName())
 				.setType(MenuAction.RUNELITE)
-				.onClick(e ->
+				.onClick(e -> SwingUtilities.invokeLater(() ->
 				{
 					itemRuleManager.setOverride(itemId, disposition);
 					if (panel != null)
 					{
 						panel.refreshList();
 					}
-				});
+				}));
 		}
 
 		cleanupMenu.createMenuEntry(-1)
 			.setOption("Clear custom cleanup rule")
 			.setTarget(itemManager.getItemComposition(itemId).getName())
 			.setType(MenuAction.RUNELITE)
-			.onClick(e ->
+			.onClick(e -> SwingUtilities.invokeLater(() ->
 			{
 				itemRuleManager.clearOverride(itemId);
 				if (panel != null)
 				{
 					panel.refreshList();
 				}
-			});
+			}));
 
 		subMenu.createMenuEntry(-1)
 			.setOption("Edit categories")
