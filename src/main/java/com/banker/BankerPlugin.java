@@ -69,8 +69,8 @@ import net.runelite.client.util.ColorUtil;
 
 @Slf4j
 @PluginDescriptor(
-	name = "Banker",
-	description = "Organize your bank into color-coded categories with tabs, highlights and a sorting panel",
+	name = "Ironman Bank Manager",
+	description = "Ironman-focused bank categorisation, highlighting and cleanup assistance",
 	tags = {"bank", "tags", "categories", "organize", "highlight", "sort"}
 )
 public class BankerPlugin extends Plugin
@@ -137,7 +137,7 @@ public class BankerPlugin extends Plugin
 
 		panel = new BankerPanel(this, categoryManager, templateManager, itemManager);
 		navButton = NavigationButton.builder()
-			.tooltip("Banker")
+			.tooltip("Ironman Bank Manager")
 			.icon(createPanelIcon())
 			.priority(6)
 			.panel(panel)
@@ -398,7 +398,7 @@ public class BankerPlugin extends Plugin
 		}
 
 		MenuEntry parent = client.getMenu().createMenuEntry(-1)
-			.setOption("Banker")
+			.setOption("Bank Manager")
 			.setTarget(event.getTarget())
 			.setType(MenuAction.RUNELITE);
 		Menu subMenu = parent.createSubMenu();
