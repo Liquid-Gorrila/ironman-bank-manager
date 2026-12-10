@@ -294,6 +294,12 @@ class AutoCategorizer
 
 	private ItemKind classify(int itemId, String name)
 	{
+		// Quest-linked equipment must not be treated as ordinary combat gear.
+		if (name.equals("gnome amulet") || name.equals("silver sickle (b)"))
+		{
+			return ItemKind.QUEST_ITEMS;
+		}
+
 		if (name.contains("clue scroll") || name.contains("reward casket") || name.contains("challenge scroll")
 			|| name.contains("puzzle box") || name.contains("clue bottle") || name.contains("scroll box"))
 		{
