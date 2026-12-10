@@ -176,9 +176,7 @@ class CategoryListItem extends JPanel
 		}
 		add(controls, BorderLayout.EAST);
 
-		// view-toggle, drag-reorder, hover and context menu on the row and its
-		// passive children. a click toggles the bank view; dragging past a small
-		// threshold reorders the category instead.
+		// plugin-panel category navigation, drag-reorder, hover and context menu.
 		MouseAdapter rowListener = new MouseAdapter()
 		{
 			private java.awt.Point pressPoint;
