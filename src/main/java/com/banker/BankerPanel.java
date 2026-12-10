@@ -324,7 +324,7 @@ class BankerPanel extends PluginPanel
 			if (unassignedCount >= 0)
 			{
 				unassignedStatus.setText(unassignedCount + (unassignedCount == 1 ? " item" : " items") + " in bank"
-					+ (plugin.isViewingUnassigned() ? " - viewing" : ""));
+					+ (selectedUnassigned ? " - viewing" : ""));
 			}
 		});
 	}
