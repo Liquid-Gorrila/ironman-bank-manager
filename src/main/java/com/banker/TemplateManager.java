@@ -84,6 +84,8 @@ class TemplateManager
 		template.add(new Category("Crafting & Runes", new Color(70, 130, 180), ItemID.LAWRUNE)
 			.collects(ItemKind.CRAFTING, ItemKind.RUNECRAFTING, ItemKind.RUNES,
 				ItemKind.CONSTRUCTION, ItemKind.TOOLS));
+		template.add(new Category("Quest Items", new Color(148, 112, 180), ItemID.SKILLCAPE_QP)
+			.collects(ItemKind.QUEST_ITEMS));
 		template.add(new Category("Clues & Utility", new Color(184, 134, 11), ItemID.TRAIL_CLUE_MASTER)
 			.collects(ItemKind.CLUES, ItemKind.TELEPORTS, ItemKind.COSMETICS, ItemKind.PETS));
 		template.add(new Category("Loot & Misc", new Color(112, 128, 144), ItemID.COINS)
