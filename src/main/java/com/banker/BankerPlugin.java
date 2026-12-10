@@ -56,7 +56,6 @@ import net.runelite.api.gameval.ItemID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
-import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.chatbox.ChatboxItemSearch;
@@ -128,9 +127,6 @@ public class BankerPlugin extends Plugin
 
 	@Inject
 	private ChatboxItemSearch itemSearch;
-
-	@Inject
-	private EventBus eventBus;
 
 	@Getter
 	@Inject
