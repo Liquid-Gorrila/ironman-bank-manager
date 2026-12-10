@@ -32,7 +32,7 @@ It is a starting point, not a claim that every item has been perfectly classifie
 ## Planned Ironman features
 
 ### Virtual Bank Tag tabs
-Implemented using RuneLite's Bank Tags custom-tag API and its persisted tag-tab configuration. Generated tabs use the reserved `ironman: ` prefix; unrelated player-created tags are retained. Native OSRS bank tabs are not created or rearranged.
+Implemented using RuneLite's Bank Tags custom-tag API and its persisted tag-tab configuration. Generated tabs use the reserved `ironman - ` prefix; unrelated player-created tags are retained. Native OSRS bank tabs are not created or rearranged.
 
 ### Junk analysis
 The dashboard classifies items as **Keep**, **Review**, or **Safe to remove**. Unknown items default to Review. The initial curated quest database protects known Waterfall Quest items and only suggests removing Demon Slayer keys after the quest is complete. No item is ever deleted automatically.
