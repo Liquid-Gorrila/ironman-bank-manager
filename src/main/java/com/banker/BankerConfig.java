@@ -37,8 +37,8 @@ public interface BankerConfig extends Config
 
 	@ConfigItem(
 		keyName = "generateVirtualTabs",
-		name = "Generate virtual category tabs",
-		description = "Create Bank Tags tabs for each Banker category. Existing personal Bank Tags are left untouched.",
+		name = "Register category tags with Bank Tags",
+		description = "Register category-backed tags through Bank Tags public API. Add them to tabs manually; this plugin does not edit Bank Tags settings.",
 		position = 1
 	)
 	default boolean enableVirtualTabs()
