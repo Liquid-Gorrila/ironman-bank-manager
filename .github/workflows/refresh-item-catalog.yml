@@ -1,0 +1,33 @@
+name: Refresh OSRS item catalogue
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/ironman-bank-manager-foundation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate catalogue
+        run: python tools/generate_item_catalog.py
+      - name: Commit updated catalogue
+        run: |
+          if git diff --quiet -- src/main/resources/com/banker/item-catalog.json; then
+            echo "Catalogue is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/main/resources/com/banker/item-catalog.json
+          git commit -m "chore: refresh generated OSRS item catalogue"
+          git push origin HEAD:feature/ironman-bank-manager-foundation
