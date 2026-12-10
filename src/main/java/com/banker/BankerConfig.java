@@ -34,6 +34,18 @@ public interface BankerConfig extends Config
 {
 	String GROUP = "banker";
 
+
+	@ConfigItem(
+		keyName = "generateVirtualTabs",
+		name = "Generate virtual category tabs",
+		description = "Create Bank Tags tabs for each Banker category. Existing personal Bank Tags are left untouched.",
+		position = 1
+	)
+	default boolean enableVirtualTabs()
+	{
+		return true;
+	}
+
 	@ConfigItem(
 		keyName = "colorBankTabs",
 		name = "Color the bank's top tabs",
