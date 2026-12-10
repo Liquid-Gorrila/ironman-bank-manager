@@ -79,6 +79,13 @@ import net.runelite.client.util.ColorUtil;
 public class BankerPlugin extends Plugin
 {
 	private static final String KNOWN_ITEMS_KEY = "knownItems";
+	private static final int[] TAB_COUNT_VARBITS = {
+		net.runelite.api.gameval.VarbitID.BANK_TAB_1, net.runelite.api.gameval.VarbitID.BANK_TAB_2,
+		net.runelite.api.gameval.VarbitID.BANK_TAB_3, net.runelite.api.gameval.VarbitID.BANK_TAB_4,
+		net.runelite.api.gameval.VarbitID.BANK_TAB_5, net.runelite.api.gameval.VarbitID.BANK_TAB_6,
+		net.runelite.api.gameval.VarbitID.BANK_TAB_7, net.runelite.api.gameval.VarbitID.BANK_TAB_8,
+		net.runelite.api.gameval.VarbitID.BANK_TAB_9
+	};
 
 	@Inject
 	private Client client;
@@ -565,6 +572,85 @@ public class BankerPlugin extends Plugin
 			final int unassignedCount = unassigned;
 			SwingUtilities.invokeLater(() -> consumer.accept(values, unassignedCount));
 		});
+	}
+
+	/**
+	 * Build a cleanup dashboard snapshot from the open bank. All client API
+	 * access and quest-state checks run on the client thread; the result is
+	 * delivered on Swing's EDT.
+	 */
+	void computeCleanupItems(Consumer<List<CleanupItem>> consumer)
+	{
+		clientThread.invokeLater(() ->
+		{
+			net.runelite.api.ItemContainer bank = client.getItemContainer(InventoryID.BANK);
+			List<CleanupItem> results = new ArrayList<>();
+			if (bank != null)
+			{
+				Item[] items = bank.getItems();
+				for (int slot = 0; slot < items.length; slot++)
+				{
+					Item item = items[slot];
+					if (item == null || item.getId() <= 0 || item.getId() == ItemID.BANK_FILLER)
+					{
+						continue;
+					}
+
+					int canonical = itemManager.canonicalize(item.getId());
+					Category category = categoryManager.getCategoryForItem(canonical);
+					boolean unassigned = category == null;
+					int targetTab = targetTabFor(category);
+					boolean misplaced = targetTab >= 0 && physicalTabOfSlot(slot) != targetTab;
+					String categoryName = category == null ? "Unassigned" : category.getName();
+					String itemName = itemManager.getItemComposition(canonical).getName();
+					results.add(new CleanupItem(canonical, itemName, item.getQuantity(), categoryName,
+						junkManager.assess(canonical), unassigned, misplaced));
+				}
+			}
+			SwingUtilities.invokeLater(() -> consumer.accept(results));
+		});
+	}
+
+	private int targetTabFor(Category category)
+	{
+		if (category == null || category.isNewItems())
+		{
+			return -1;
+		}
+		if (category.isMainTab())
+		{
+			return 0;
+		}
+
+		int index = 1;
+		for (Category candidate : categoryManager.getCategories())
+		{
+			if (candidate.isMainTab() || candidate.isNewItems())
+			{
+				continue;
+			}
+			if (candidate == category)
+			{
+				return index <= TAB_COUNT_VARBITS.length ? index : -1;
+			}
+			index++;
+		}
+		return -1;
+	}
+
+	private int physicalTabOfSlot(int slot)
+	{
+		int start = 0;
+		for (int tab = 0; tab < TAB_COUNT_VARBITS.length; tab++)
+		{
+			int count = client.getVarbitValue(TAB_COUNT_VARBITS[tab]);
+			if (slot < start + count)
+			{
+				return tab + 1;
+			}
+			start += count;
+		}
+		return 0;
 	}
 
 	void openOrganizerPanel()
