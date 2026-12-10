@@ -34,7 +34,7 @@ import net.runelite.api.gameval.ItemID;
 @Singleton
 class TemplateManager
 {
-	private static final List<String> TEMPLATE_NAMES = ImmutableList.of("Default", "Frequent Use", "Skilling");
+	private static final List<String> TEMPLATE_NAMES = ImmutableList.of("Default", "Frequent Use", "Skilling", "Ironman");
 
 	List<String> getTemplateNames()
 	{
@@ -51,9 +51,44 @@ class TemplateManager
 				return createFrequentUseTemplate();
 			case "Skilling":
 				return createSkillingTemplate();
+			case "Ironman":
+				return createIronmanTemplate();
 			default:
 				return new ArrayList<>();
 		}
+	}
+
+	/**
+	 * Ironman-oriented layout. Categories are intentionally separated by
+	 * progression activity rather than Grand Exchange value or tradeability.
+	 * Quest and unknown items remain in the review bucket until the player
+	 * has confirmed that they are no longer needed.
+	 */
+	private List<Category> createIronmanTemplate()
+	{
+		List<Category> template = new ArrayList<>();
+		template.add(new Category("Combat", new Color(178, 34, 34), ItemID.ABYSSAL_WHIP)
+			.collects(ItemKind.MELEE_GEAR, ItemKind.RANGED_GEAR, ItemKind.MAGIC_GEAR,
+				ItemKind.GEAR, ItemKind.SLAYER));
+		template.add(new Category("Supplies", new Color(210, 105, 30), ItemID.SHARK)
+			.collects(ItemKind.FOOD, ItemKind.POTIONS, ItemKind.PRAYER));
+		template.add(new Category("Herblore", new Color(34, 139, 34), ItemID.UNIDENTIFIED_RANARR)
+			.collects(ItemKind.HERBLORE));
+		template.add(new Category("Farming", new Color(154, 205, 50), ItemID.RANARR_SEED)
+			.collects(ItemKind.FARMING));
+		template.add(new Category("Mining & Smithing", new Color(105, 105, 105), ItemID.DRAGON_PICKAXE)
+			.collects(ItemKind.MINING_SMITHING));
+		template.add(new Category("Gathering", new Color(139, 69, 19), ItemID.DRAGON_AXE)
+			.collects(ItemKind.WOODCUTTING_FLETCHING, ItemKind.FISHING_COOKING,
+				ItemKind.HUNTER));
+		template.add(new Category("Crafting & Runes", new Color(70, 130, 180), ItemID.LAWRUNE)
+			.collects(ItemKind.CRAFTING, ItemKind.RUNECRAFTING, ItemKind.RUNES,
+				ItemKind.CONSTRUCTION, ItemKind.TOOLS));
+		template.add(new Category("Clues & Utility", new Color(184, 134, 11), ItemID.TRAIL_CLUE_MASTER)
+			.collects(ItemKind.CLUES, ItemKind.TELEPORTS, ItemKind.COSMETICS, ItemKind.PETS));
+		template.add(new Category("Loot & Misc", new Color(112, 128, 144), ItemID.COINS)
+			.collects(ItemKind.LOOT, ItemKind.COINS, ItemKind.EVERYTHING_ELSE));
+		return template;
 	}
 
 	private List<Category> createDefaultTemplate()
