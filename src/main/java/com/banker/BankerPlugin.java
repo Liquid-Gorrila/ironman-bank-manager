@@ -61,6 +61,8 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.chatbox.ChatboxItemSearch;
 import net.runelite.client.plugins.Plugin;
+import net.runelite.client.plugins.PluginDependency;
+import net.runelite.client.plugins.banktags.BankTagsPlugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
@@ -68,6 +70,7 @@ import net.runelite.client.ui.components.colorpicker.ColorPickerManager;
 import net.runelite.client.util.ColorUtil;
 
 @Slf4j
+@PluginDependency(BankTagsPlugin.class)
 @PluginDescriptor(
 	name = "Ironman Bank Manager",
 	description = "Ironman-focused bank categorisation, highlighting and cleanup assistance",
