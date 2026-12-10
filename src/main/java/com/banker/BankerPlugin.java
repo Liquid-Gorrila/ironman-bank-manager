@@ -111,6 +111,9 @@ public class BankerPlugin extends Plugin
 	private CategoryManager categoryManager;
 
 	@Inject
+	private BankTagSynchronizer bankTagSynchronizer;
+
+	@Inject
 	private TemplateManager templateManager;
 
 	@Inject
@@ -134,6 +137,7 @@ public class BankerPlugin extends Plugin
 	{
 		categoryManager.load();
 		categoryManager.setChangeListener(this::onCategoriesChanged);
+		clientThread.invokeLater(() -> bankTagSynchronizer.synchronize(categoryManager.getCategories(), config.enableVirtualTabs()));
 
 		panel = new BankerPanel(this, categoryManager, templateManager, itemManager);
 		navButton = NavigationButton.builder()
@@ -162,6 +166,7 @@ public class BankerPlugin extends Plugin
 	{
 		eventBus.unregister(viewFilter);
 		categoryManager.setChangeListener(null);
+		clientThread.invokeLater(bankTagSynchronizer::removeManagedTabs);
 		clientThread.invoke(viewFilter::shutdown);
 
 		overlayManager.remove(overlay);
@@ -432,7 +437,11 @@ public class BankerPlugin extends Plugin
 				panel.refreshList();
 			}
 		});
-		clientThread.invokeLater(viewFilter::onCategoriesChanged);
+		clientThread.invokeLater(() ->
+		{
+			viewFilter.onCategoriesChanged();
+			bankTagSynchronizer.synchronize(categoryManager.getCategories(), config.enableVirtualTabs());
+		});
 	}
 
 	// --- helpers for the Swing panel; all safe to call from the EDT ---
