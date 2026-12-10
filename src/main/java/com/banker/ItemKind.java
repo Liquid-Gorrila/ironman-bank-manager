@@ -53,6 +53,7 @@ enum ItemKind
 	HUNTER("Hunter", "hunter", "skilling"),
 	CONSTRUCTION("Construction", "construction", "skilling"),
 	TOOLS("Tools & supplies", "tool", "supplies", "resource", "skilling"),
+	QUEST_ITEMS("Quest items", "quest"),
 	CLUES("Clues & caskets", "clue", "treasure"),
 	COSMETICS("Cosmetics & fun", "cosmetic", "costume", "fashion", "fun", "holiday"),
 	PETS("Pets", "pets", "pet"),
