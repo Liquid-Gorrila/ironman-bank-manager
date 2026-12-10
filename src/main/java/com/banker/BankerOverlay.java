@@ -50,20 +50,24 @@ class BankerOverlay extends WidgetItemOverlay
 	};
 	private static final Color MISPLACED_COLOR = new Color(255, 60, 60, 230);
 	private static final int MISPLACED_MARKER_SIZE = 9;
+	private static final Color JUNK_COLOR = new Color(255, 70, 70, 235);
+	private static final int JUNK_MARKER_SIZE = 7;
 
 	private final Client client;
 	private final ItemManager itemManager;
 	private final CategoryManager categoryManager;
+	private final JunkManager junkManager;
 	private final BankerConfig config;
 	private final TooltipManager tooltipManager;
 
 	@Inject
 	private BankerOverlay(Client client, ItemManager itemManager, CategoryManager categoryManager,
-		BankerConfig config, TooltipManager tooltipManager)
+		JunkManager junkManager, BankerConfig config, TooltipManager tooltipManager)
 	{
 		this.client = client;
 		this.itemManager = itemManager;
 		this.categoryManager = categoryManager;
+		this.junkManager = junkManager;
 		this.config = config;
 		this.tooltipManager = tooltipManager;
 		showOnBank();
@@ -73,13 +77,14 @@ class BankerOverlay extends WidgetItemOverlay
 	public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem)
 	{
 		Category category = categoryManager.getCategoryForItem(itemManager.canonicalize(itemId));
+		final Rectangle bounds = widgetItem.getCanvasBounds();
 		if (category == null)
 		{
+			drawJunkMarker(graphics, itemId, bounds);
 			return;
 		}
 
 		final Color color = category.getAwtColor();
-		final Rectangle bounds = widgetItem.getCanvasBounds();
 
 		if (config.showOverlay())
 		{
@@ -121,6 +126,29 @@ class BankerOverlay extends WidgetItemOverlay
 				tooltipManager.add(new Tooltip(ColorUtil.wrapWithColorTag(category.getName(), color)));
 			}
 		}
+
+		drawJunkMarker(graphics, itemId, bounds);
+	}
+
+	private void drawJunkMarker(Graphics2D graphics, int itemId, Rectangle bounds)
+	{
+		if (!config.highlightJunk())
+		{
+			return;
+		}
+
+		JunkAssessment assessment = junkManager.assess(itemManager.canonicalize(itemId));
+		if (assessment.getDisposition() != JunkDisposition.SAFE_TO_REMOVE)
+		{
+			return;
+		}
+
+		Polygon marker = new Polygon(
+			new int[]{bounds.x + bounds.width, bounds.x + bounds.width - JUNK_MARKER_SIZE, bounds.x + bounds.width},
+			new int[]{bounds.y + bounds.height, bounds.y + bounds.height, bounds.y + bounds.height - JUNK_MARKER_SIZE},
+			3);
+		graphics.setColor(JUNK_COLOR);
+		graphics.fill(marker);
 	}
 
 	/**
