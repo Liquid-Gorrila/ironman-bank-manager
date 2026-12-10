@@ -82,6 +82,8 @@ class BankerPanel extends PluginPanel
 
 	private final JPanel listView;
 	private final JPanel categoryList = new JPanel(new GridBagLayout());
+	private Category selectedCategory;
+	private boolean selectedUnassigned;
 
 	BankerPanel(BankerPlugin plugin, CategoryManager categoryManager,
 		TemplateManager templateManager, ItemManager itemManager, ItemRuleManager itemRuleManager)
@@ -329,7 +331,7 @@ class BankerPanel extends PluginPanel
 
 	private JPanel buildUnassignedRow(JLabel statusLabel)
 	{
-		boolean viewing = plugin.isViewingUnassigned();
+		boolean viewing = selectedUnassigned;
 
 		JPanel row = new JPanel(new BorderLayout(8, 0));
 		row.setBorder(new javax.swing.border.CompoundBorder(
@@ -338,8 +340,8 @@ class BankerPanel extends PluginPanel
 		java.awt.Color base = viewing ? ColorScheme.MEDIUM_GRAY_COLOR : ColorScheme.DARKER_GRAY_COLOR;
 		row.setBackground(base);
 		row.setToolTipText(viewing
-			? "Viewing unassigned items - click to show all items again"
-			: "Click to show only items that aren't in any category");
+			? "Viewing unassigned items in this plugin panel"
+			: "Browse items that are not assigned to a category");
 
 		JPanel textPanel = new JPanel(new GridLayout(2, 1));
 		textPanel.setOpaque(false);
@@ -361,7 +363,7 @@ class BankerPanel extends PluginPanel
 			{
 				if (e.getButton() == MouseEvent.BUTTON1)
 				{
-					plugin.viewUnassigned();
+					openCategoryItems(null, true);
 				}
 			}
 
@@ -459,6 +461,95 @@ class BankerPanel extends PluginPanel
 		categoryManager.moveCategory(category, index);
 	}
 
+	boolean isShowingCategory(Category category)
+	{
+		return selectedCategory == category && !selectedUnassigned;
+	}
+
+	void openCategoryItems(Category category, boolean unassigned)
+	{
+		selectedCategory = category;
+		selectedUnassigned = unassigned;
+
+		JPanel view = new JPanel(new BorderLayout(0, 8));
+		view.setBorder(new EmptyBorder(10, 10, 10, 10));
+		view.setBackground(ColorScheme.DARK_GRAY_COLOR);
+
+		JPanel header = new JPanel(new BorderLayout(6, 0));
+		header.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		JButton back = new JButton("Back");
+		back.addActionListener(e -> showListView());
+		header.add(back, BorderLayout.WEST);
+		JLabel title = new JLabel(unassigned ? "Unassigned items" : category.getName());
+		title.setForeground(java.awt.Color.WHITE);
+		title.setFont(FontManager.getRunescapeBoldFont());
+		header.add(title, BorderLayout.CENTER);
+		view.add(header, BorderLayout.NORTH);
+
+		JPanel rows = new JPanel();
+		rows.setLayout(new javax.swing.BoxLayout(rows, javax.swing.BoxLayout.Y_AXIS));
+		rows.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		JScrollPane scroll = new JScrollPane(rows);
+		scroll.setBorder(null);
+		scroll.getVerticalScrollBar().setPreferredSize(new Dimension(8, 0));
+		view.add(scroll, BorderLayout.CENTER);
+
+		JLabel status = new JLabel("Reading bank contents...");
+		status.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		status.setFont(FontManager.getRunescapeSmallFont());
+		view.add(status, BorderLayout.SOUTH);
+
+		removeAll();
+		add(view, BorderLayout.CENTER);
+		revalidate();
+		repaint();
+
+		plugin.computeCleanupItems(items ->
+		{
+			rows.removeAll();
+			int count = 0;
+			for (CleanupItem item : items)
+			{
+				boolean matches = unassigned ? item.isUnassigned()
+					: category != null && category.getName().equals(item.getCategoryName());
+				if (!matches)
+				{
+					continue;
+				}
+
+				JPanel row = new JPanel(new BorderLayout(8, 0));
+				row.setBorder(new EmptyBorder(5, 4, 5, 4));
+				row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+				JLabel icon = new JLabel();
+				icon.setPreferredSize(new Dimension(36, 32));
+				itemManager.getImage(item.getItemId()).addTo(icon);
+				row.add(icon, BorderLayout.WEST);
+
+				JPanel details = new JPanel(new GridLayout(2, 1));
+				details.setOpaque(false);
+				JLabel name = new JLabel(item.getName());
+				name.setForeground(java.awt.Color.WHITE);
+				name.setFont(FontManager.getRunescapeSmallFont());
+				details.add(name);
+				JLabel quantity = new JLabel("Quantity: " + item.getQuantity() + "  |  " + item.getAssessment().getDisposition());
+				quantity.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+				quantity.setFont(FontManager.getRunescapeSmallFont());
+				details.add(quantity);
+				row.add(details, BorderLayout.CENTER);
+				rows.add(row);
+				count++;
+			}
+
+			status.setText(count + (count == 1 ? " item" : " items") + " in this view");
+			if (count == 0)
+			{
+				status.setText("No matching items found. Open your bank to refresh its contents.");
+			}
+			rows.revalidate();
+			rows.repaint();
+		});
+	}
+
 	void openEditor(Category category)
 	{
 		removeAll();
@@ -477,6 +568,8 @@ class BankerPanel extends PluginPanel
 
 	void showListView()
 	{
+		selectedCategory = null;
+		selectedUnassigned = false;
 		removeAll();
 		add(listView, BorderLayout.CENTER);
 		refreshList();
