@@ -179,12 +179,38 @@ class BankTagSynchronizer
 	private void refreshBankTabs()
 	{
 		Widget bank = client.getWidget(InterfaceID.Bankmain.UNIVERSE);
-		if (bank != null)
+		if (bank == null)
 		{
-			client.createScriptEventBuilder(bank.getOnLoadListener())
-				.setSource(bank)
-				.build()
-				.run();
+			return; // the next bank open will read the updated tab configuration
 		}
+
+		// Bank Tags reloads its tab list only when its tab interface transitions
+		// between enabled and disabled. Temporarily toggle its config while the
+		// bank is open, then restore the player's exact previous setting.
+		Boolean savedSetting = configManager.getConfiguration(CONFIG_GROUP, "useTabs", Boolean.class);
+		if (Boolean.FALSE.equals(savedSetting))
+		{
+			return; // respect a player who has disabled Bank Tag tabs
+		}
+
+		configManager.setConfiguration(CONFIG_GROUP, "useTabs", false);
+		runBankInit(bank);
+		if (savedSetting == null)
+		{
+			configManager.unsetConfiguration(CONFIG_GROUP, "useTabs");
+		}
+		else
+		{
+			configManager.setConfiguration(CONFIG_GROUP, "useTabs", savedSetting);
+		}
+		runBankInit(bank);
+	}
+
+	private void runBankInit(Widget bank)
+	{
+		client.createScriptEventBuilder(bank.getOnLoadListener())
+			.setSource(bank)
+			.build()
+			.run();
 	}
 }
