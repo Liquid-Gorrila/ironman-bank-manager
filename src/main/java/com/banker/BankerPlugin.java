@@ -156,7 +156,7 @@ public class BankerPlugin extends Plugin
 		categoryManager.setChangeListener(this::onCategoriesChanged);
 		clientThread.invokeLater(() -> bankTagSynchronizer.synchronize(categoryManager.getCategories(), config.enableVirtualTabs()));
 
-		panel = new BankerPanel(this, categoryManager, templateManager, itemManager);
+		panel = new BankerPanel(this, categoryManager, templateManager, itemManager, itemRuleManager);
 		navButton = NavigationButton.builder()
 			.tooltip("Ironman Bank Manager")
 			.icon(createPanelIcon())
