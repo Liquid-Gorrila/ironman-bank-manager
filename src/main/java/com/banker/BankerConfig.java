@@ -95,7 +95,7 @@ public interface BankerConfig extends Config
 	@ConfigItem(
 		keyName = "showCategoryMenu",
 		name = "Right-click assignment",
-		description = "Add a 'Banker' submenu when right-clicking bank items to quickly assign categories",
+		description = "Add category assignment and Ironman cleanup-rule submenus when right-clicking bank items",
 		position = 5
 	)
 	default boolean showCategoryMenu()
