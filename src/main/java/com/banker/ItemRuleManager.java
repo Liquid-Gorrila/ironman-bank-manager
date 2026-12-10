@@ -8,9 +8,8 @@ package com.banker;
 
 import com.google.common.base.Strings;
 import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-import java.lang.reflect.Type;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +24,6 @@ import net.runelite.client.config.ConfigManager;
 class ItemRuleManager
 {
 	private static final String RULES_KEY = "junkOverrides";
-	private static final Type RULES_TYPE = new TypeToken<Map<Integer, JunkDisposition>>() {}.getType();
 
 	private final ConfigManager configManager;
 	private final Gson gson;
@@ -49,16 +47,25 @@ class ItemRuleManager
 
 		try
 		{
-			Map<Integer, JunkDisposition> loaded = gson.fromJson(saved, RULES_TYPE);
+			Map<?, ?> loaded = gson.fromJson(saved, Map.class);
 			if (loaded != null)
 			{
-				loaded.forEach((id, disposition) ->
+				for (Map.Entry<?, ?> entry : loaded.entrySet())
 				{
-					if (id != null && id > 0 && disposition != null)
+					try
 					{
-						overrides.put(id, disposition);
+						int id = Integer.parseInt(String.valueOf(entry.getKey()));
+						JunkDisposition disposition = JunkDisposition.valueOf(String.valueOf(entry.getValue()));
+						if (id > 0)
+						{
+							overrides.put(id, disposition);
+						}
 					}
-				});
+					catch (IllegalArgumentException ignored)
+					{
+						log.debug("Skipping invalid saved cleanup rule: {}", entry.getKey());
+					}
+				}
 			}
 		}
 		catch (RuntimeException e)
@@ -97,6 +104,8 @@ class ItemRuleManager
 
 	private void save()
 	{
-		configManager.setRSProfileConfiguration(BankerConfig.GROUP, RULES_KEY, gson.toJson(overrides, RULES_TYPE));
+		Map<String, String> serializable = new HashMap<>();
+		overrides.forEach((id, disposition) -> serializable.put(String.valueOf(id), disposition.name()));
+		configManager.setRSProfileConfiguration(BankerConfig.GROUP, RULES_KEY, gson.toJson(serializable));
 	}
 }
