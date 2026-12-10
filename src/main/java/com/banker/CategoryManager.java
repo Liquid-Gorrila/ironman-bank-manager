@@ -70,6 +70,7 @@ class CategoryManager
 	private final List<Category> categories = new CopyOnWriteArrayList<>();
 
 	private volatile Map<Integer, Category> itemLookup = Collections.emptyMap();
+	private volatile Category activeCategory;
 
 	/**
 	 * Invoked after every mutation, on whichever thread made the change.
@@ -185,6 +186,16 @@ class CategoryManager
 		category.setKinds(copyKinds(kinds));
 		category.setNameFilters(copyFilters(nameFilters));
 		changed();
+	}
+
+	Category getActiveCategory()
+	{
+		return activeCategory;
+	}
+
+	void setActiveCategory(Category category)
+	{
+		activeCategory = category;
 	}
 
 	void toggleItem(Category category, int itemId)
