@@ -104,9 +104,14 @@ class BankTagSynchronizer
 
 			String tag = tagName(category);
 			tagManager.registerTag(tag, new CategoryBankTag(category, itemManager));
-			int iconItemId = category.getIconItemId();
-			configManager.setConfiguration(CONFIG_GROUP, ICON_PREFIX + tag,
-				iconItemId > 0 ? iconItemId : ItemID.COINS);
+			int iconItemId = category.getIconItemId() > 0 ? category.getIconItemId() : ItemID.COINS;
+			String iconKey = ICON_PREFIX + tag;
+			String savedIcon = configManager.getConfiguration(CONFIG_GROUP, iconKey);
+			if (!String.valueOf(iconItemId).equals(savedIcon))
+			{
+				configManager.setConfiguration(CONFIG_GROUP, iconKey, iconItemId);
+				changed = true;
+			}
 		}
 
 		if (changed)
