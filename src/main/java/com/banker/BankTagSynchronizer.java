@@ -35,7 +35,7 @@ class BankTagSynchronizer
 	private static final String CONFIG_GROUP = "banktags";
 	private static final String TABS_KEY = "tagtabs";
 	private static final String ICON_PREFIX = "icon_";
-	private static final String TAG_PREFIX = "ironman: ";
+	private static final String TAG_PREFIX = "ironman - ";
 
 	private final TagManager tagManager;
 	private final ConfigManager configManager;
