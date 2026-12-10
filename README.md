@@ -2,7 +2,7 @@
 
 An Ironman-focused extension of the Banker RuneLite plugin. The project retains Banker's category engine, item overlays, physical-tab guidance and configuration model while adding Ironman-specific organisation and conservative bank-cleanup tools.
 
- > **Status:** Foundation implementation in progress. The Ironman template, category-backed Bank Tags providers, per-item cleanup overrides, quest-aware classification and a first cleanup dashboard are implemented on the development branch. Automatic Bank Tags tab creation has intentionally been removed to comply with RuneLite plugin boundaries. Automated item-use coverage remains deliberately small and is being expanded; build verification is pending.
+ > **Status:** Foundation implementation in progress. The Ironman template, plugin-owned virtual category browser, per-item cleanup overrides, quest-aware classification and cleanup dashboard are implemented on the development branch. Category browsing is read-only and stays inside the RuneLite side panel. Automated item-use coverage remains deliberately small and is being expanded; build verification is pending.
 
 ## Current functionality inherited from Banker
 
@@ -31,8 +31,7 @@ It is a starting point, not a claim that every item has been perfectly classifie
 
 ## Planned Ironman features
 
-### Bank Tags integration
-Category-backed tags are registered through Bank Tags' public `TagManager` API. Players can add these tags to their Bank Tags tab list manually. The plugin does not write Bank Tags configuration, trigger bank scripts, or manipulate another plugin's settings. RuneLite does not expose a public API for third-party plugins to create Bank Tags tabs.
+
 
 ### Junk analysis
 The dashboard classifies items as **Keep**, **Review**, or **Safe to remove**. Unknown items default to Review. The initial curated quest database protects known Waterfall Quest items and only suggests removing Demon Slayer keys after the quest is complete. No item is ever deleted automatically.
