@@ -408,20 +408,20 @@ class CategoryManager
 
 	private void addItemInternal(Category category, int itemId)
 	{
-		category.getItemIds().add(itemId);
-		// an explicit assignment pins the item; auto-sorting won't move it again
-		category.getAutoItemIds().remove(itemId);
-
-		// assigning an item to a real category graduates it out of New Items
-		if (!category.isNewItems())
+		// An item has exactly one category. Remove stale/previous assignments first
+		// so the lookup, category counts, and bank overlay cannot disagree.
+		for (Category existing : categories)
 		{
-			Category newItems = getNewItemsCategory();
-			if (newItems != null)
+			if (existing != category)
 			{
-				newItems.getItemIds().remove(itemId);
-				newItems.getAutoItemIds().remove(itemId);
+				existing.getItemIds().remove(itemId);
+				existing.getAutoItemIds().remove(itemId);
 			}
 		}
+
+		category.getItemIds().add(itemId);
+		// An explicit assignment pins the item; auto-sorting won't move it again.
+		category.getAutoItemIds().remove(itemId);
 	}
 
 	Category getMainTabCategory()
