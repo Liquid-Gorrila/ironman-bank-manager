@@ -112,7 +112,7 @@ class BankerPanel extends PluginPanel
 		JPanel titleRow = new JPanel(new BorderLayout());
 		titleRow.setBackground(ColorScheme.DARK_GRAY_COLOR);
 
-		JLabel title = new JLabel("Banker");
+		JLabel title = new JLabel("Ironman Bank Manager");
 		title.setForeground(java.awt.Color.WHITE);
 		title.setFont(FontManager.getRunescapeBoldFont());
 		titleRow.add(title, BorderLayout.WEST);
