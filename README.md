@@ -2,7 +2,7 @@
 
 An Ironman-focused extension of the Banker RuneLite plugin. The project retains Banker's category engine, item overlays, physical-tab guidance and configuration model while adding Ironman-specific organisation and conservative bank-cleanup tools.
 
-> **Status:** Foundation work in progress. Existing Banker functionality is retained. The Ironman template is available; virtual Bank Tag tab generation, junk analysis, quest-aware protection and the cleanup dashboard are planned implementation milestones and are not yet complete.
+ > **Status:** Foundation implementation in progress. The Ironman template, generated Bank Tags tabs, per-item cleanup overrides, quest-aware classification and a first cleanup dashboard are implemented on the development branch. Automated item-use coverage remains deliberately small and is being expanded; build verification is pending.
 
 ## Current functionality inherited from Banker
 
@@ -32,19 +32,19 @@ It is a starting point, not a claim that every item has been perfectly classifie
 ## Planned Ironman features
 
 ### Virtual Bank Tag tabs
-Generate and maintain Bank Tags categories from the plugin's categories. This must integrate with RuneLite's Bank Tags APIs rather than attempting to create or manipulate native OSRS bank tabs. The feature will be optional and must not conflict with user-created tags.
+Implemented using RuneLite's Bank Tags custom-tag API and its persisted tag-tab configuration. Generated tabs use the reserved `ironman: ` prefix; unrelated player-created tags are retained. Native OSRS bank tabs are not created or rearranged.
 
 ### Junk analysis
-Items will be classified as **Keep**, **Review**, or **Safe to remove**. Unknown items default to Review. No item will ever be deleted automatically.
+The dashboard classifies items as **Keep**, **Review**, or **Safe to remove**. Unknown items default to Review. The initial curated quest database protects known Waterfall Quest items and only suggests removing Demon Slayer keys after the quest is complete. No item is ever deleted automatically.
 
 ### Quest awareness
 A curated item-to-quest/use database will protect items with unfinished quest or progression uses. Completion checks will use RuneLite quest state where available. Quest protection is deliberately conservative: uncertain items stay in Review.
 
 ### Custom rules
-Per-profile item overrides will let players force Keep, Review or Safe to remove. Keep overrides take precedence over every automatic suggestion.
+Per-profile item overrides let players force Keep, Review or Safe to remove. Keep overrides take precedence over every automatic suggestion. Overrides are available from the bank item's right-click menu and the cleanup dashboard.
 
 ### Cleanup dashboard
-A panel will report unassigned items, category mismatches, junk candidates and review items, with explanations for each recommendation.
+The panel reports unassigned items, physical-tab mismatches, junk candidates and review items, with explanations and per-item rule controls.
 
 ## Design principles
 
